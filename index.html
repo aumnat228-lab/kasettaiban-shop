@@ -311,7 +311,6 @@ HTML
       return (!isNaN(stockNum) && stockNum > 0) ? stockNum : 999;
     }
 
-    // แปลง CSV แบบรองรับเครื่องหมายจุลภาคและฟันหนู
     function parseCSV(csvText) {
       const rows = [];
       let row = [];
@@ -381,12 +380,13 @@ HTML
         statusText.textContent = "กำลังอัปเดตสต็อกและราคาจาก Google Sheets...";
       }
 
-      const candidates = [
-        `${SHEET_CSV_URL}${SHEET_CSV_URL.includes("?") ? "&" : "?"}_t=${Date.now()}`,
-        `https://api.allorigins.win/raw?url=${encodeURIComponent(SHEET_CSV_URL)}`
+      const sheetId = "1KoSBQXBzWNGu6V2H5zm_2uQqLhAaZzn7ssGtulC2jhE";
+      const urls = [
+        `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=products&_t=${Date.now()}`,
+        `${SHEET_CSV_URL}${SHEET_CSV_URL.includes("?") ? "&" : "?"}_t=${Date.now()}`
       ];
 
-      for (const url of candidates) {
+      for (const url of urls) {
         try {
           const res = await fetch(url, { cache: "no-store" });
           if (!res.ok) continue;
@@ -428,7 +428,7 @@ HTML
           calculateAll();
           return;
         } catch (e) {
-          // ลองลิงก์สำรองถัดไป
+          // ลองลิงก์ถัดไป
         }
       }
 
