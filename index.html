@@ -19,12 +19,15 @@ HTML
 
   <!-- ส่วนหัวด้านบน -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-emerald-100 shadow-sm">
-    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div>
         <h1 class="text-lg sm:text-xl font-bold text-emerald-900">เกษตรไทบ้านอิสานรักบ้านเกิด</h1>
         <p id="shopSubtitle" class="text-xs text-slate-500">ฟาร์มออร์แกนิก • บ้านหนองผือ อ.พรรณานิคม จ.สกลนคร</p>
       </div>
       <div class="flex items-center gap-2 shrink-0">
+        <button id="refreshBtn" onclick="loadSheetData(true)" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition">
+          อัปเดตสต็อก
+        </button>
         <button onclick="resetAll()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
           ล้างข้อมูล
         </button>
@@ -32,18 +35,24 @@ HTML
     </div>
   </header>
 
-  <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+  <main class="max-w-4xl mx-auto px-4 pt-4 space-y-5">
+
+    <!-- แถบแจ้งสถานะการเชื่อมต่อสต็อก -->
+    <div id="syncStatusBar" class="text-xs px-3.5 py-2 rounded-xl bg-emerald-50/80 text-emerald-900 border border-emerald-200/80 flex items-center justify-between gap-2">
+      <span id="syncStatusText">กำลังเชื่อมต่อสต็อกจาก Google Sheets...</span>
+      <span id="syncTimeText" class="text-[11px] text-emerald-700 shrink-0"></span>
+    </div>
 
     <!-- แถบเลือกหมวดหมู่ -->
-    <section class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-xs">
-      <div id="categoryTabs" class="flex gap-2 overflow-x-auto pb-1"></div>
+    <section class="bg-white rounded-2xl p-2.5 sm:p-3 border border-slate-200/80 shadow-xs">
+      <div id="categoryTabs" class="flex flex-wrap gap-1.5 sm:gap-2"></div>
     </section>
 
     <!-- รายการสินค้าตามหมวดหมู่ -->
     <section id="productSections" class="space-y-5"></section>
 
     <!-- วิธีรับสินค้าและค่าจัดส่ง -->
-    <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs space-y-4">
+    <section id="shippingSection" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs space-y-4">
       <div>
         <h2 class="text-base font-bold text-emerald-900">วิธีรับสินค้าและระยะทาง</h2>
         <p id="shippingRuleText" class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mt-2"></p>
@@ -115,7 +124,7 @@ HTML
     </section>
 
     <!-- สรุปยอดและปุ่มส่งออเดอร์ -->
-    <section class="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-200 shadow-xs space-y-3">
+    <section id="summaryCard" class="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-200 shadow-xs space-y-3">
       <div class="flex items-center justify-between text-sm text-slate-600">
         <span>ยอดรวมค่าสินค้า</span>
         <span id="subtotalText" class="font-semibold text-slate-900">0 บาท</span>
@@ -152,9 +161,9 @@ HTML
 
   </main>
 
-  <!-- แถบสรุปด้านล่าง -->
-  <div class="fixed bottom-0 inset-x-0 z-20 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg">
-    <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+  <!-- แถบสรุปด้านล่าง (จะซ่อนอัตโนมัติเมื่อเลื่อนถึงกล่องสรุปยอดหลัก) -->
+  <div id="stickyBar" class="fixed bottom-0 inset-x-0 z-20 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg transition-transform duration-200">
+    <div class="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
       <div>
         <div class="text-xs text-slate-500">ยอดสุทธิรวมค่าส่ง</div>
         <div id="stickyTotal" class="text-base font-bold text-emerald-800">0 บาท</div>
@@ -188,12 +197,18 @@ HTML
 
   <script>
     // ==========================================
+    // 0. ลิงก์ฐานข้อมูลสต็อก & ราคาจาก Google Sheets (.csv)
+    // ==========================================
+    const SHEET_CSV_URL =
+      "https://docs.google.com/spreadsheets/d/e/2PACX-1vR2iXzWYTOScn8XmUy3tod119TG-o4GP0qnHuHWKZJ4GJpsHqhw2BBcROQGrW-IhpLYswWhWbikf-d1/pub?gid=0&single=true&output=csv";
+
+    // ==========================================
     // 1. ตั้งค่าเงื่อนไขการจัดส่ง (แก้ไขตัวเลขได้ทันที)
     // ==========================================
     const SHIPPING_CONFIG = {
-      freeMaxKm: 10,          // ส่งฟรีเมื่อระยะทางไม่เกิน (กม.)
-      freeMinOrder: 300,      // ยอดสั่งซื้อขั้นต่ำที่จะได้ส่งฟรีในระยะใกล้ (บาท)
-      minPaidFee: 20,         // ค่าจัดส่งเริ่มต้นขั้นต่ำ (บาท)
+      freeMaxKm: 10,
+      freeMinOrder: 300,
+      minPaidFee: 20,
       farZones: [
         { label: "เกิน 10 กม. (ระยะใกล้-กลาง) — 20 บาท", fee: 20 },
         { label: "ระยะปานกลาง (ประมาณ 15-20 กม.) — 40 บาท", fee: 40 },
@@ -213,7 +228,7 @@ HTML
     };
 
     // ==========================================
-    // 3. ตั้งค่าหมวดหมู่และรายการสินค้า (แก้ไขราคา/หน่วยได้ทันที)
+    // 3. รายการสินค้าเริ่มต้น (ใช้เป็นค่าสำรอง และจะถูกทับด้วยข้อมูลจาก Google Sheets)
     // ==========================================
     const CATEGORIES = [
       {
@@ -221,11 +236,11 @@ HTML
         title: "1. สัตว์น้ำ & สัตว์บก",
         badge: "สดจากฟาร์ม/บ่อ",
         items: [
-          { id: "frog", name: "กบ", unit: "กก.", price: 95 },
-          { id: "catfish", name: "ปลาดุก", unit: "กก.", price: 65 },
-          { id: "tilapia", name: "ปลานิล", unit: "กก.", price: 70 },
-          { id: "snakeskin_gourami", name: "ปลาสลิด", unit: "กก.", price: 120 },
-          { id: "tiny_shrimp", name: "กุ้งฝอย", unit: "ถุง/กก.", price: 150 }
+          { id: "frog", name: "กบ", unit: "กก.", price: 95, stock: 999, status: "พร้อมขาย" },
+          { id: "catfish", name: "ปลาดุก", unit: "กก.", price: 65, stock: 999, status: "พร้อมขาย" },
+          { id: "tilapia", name: "ปลานิล", unit: "กก.", price: 70, stock: 999, status: "พร้อมขาย" },
+          { id: "snakeskin_gourami", name: "ปลาสลิด", unit: "กก.", price: 120, stock: 999, status: "พร้อมขาย" },
+          { id: "tiny_shrimp", name: "กุ้งฝอย", unit: "ถุง/กก.", price: 150, stock: 999, status: "พร้อมขาย" }
         ]
       },
       {
@@ -233,19 +248,19 @@ HTML
         title: "2. เห็ด & ผักสวนครัว",
         badge: "เก็บสดใหม่",
         items: [
-          { id: "mushroom", name: "เห็ด", unit: "ถุง/กก.", price: 60 },
-          { id: "shallot", name: "หอม", unit: "มัด/กก.", price: 40 },
-          { id: "galangal", name: "ข่า", unit: "กก.", price: 35 },
-          { id: "lemongrass", name: "ตะไคร้", unit: "มัด/กก.", price: 30 },
-          { id: "cabbage", name: "กะหล่ำ", unit: "กก.", price: 35 },
-          { id: "morning_glory", name: "ผักบุ้ง", unit: "มัด/กก.", price: 25 },
-          { id: "mustard_greens", name: "ผักกาด", unit: "กก.", price: 35 },
-          { id: "sweet_basil", name: "โหระพา", unit: "มัด", price: 15 },
-          { id: "holy_basil", name: "กะเพรา", unit: "มัด", price: 15 },
-          { id: "tomato", name: "มะเขือเทศ", unit: "กก.", price: 40 },
-          { id: "thai_eggplant", name: "มะเขือเปราะ", unit: "กก.", price: 35 },
-          { id: "yardlong_bean", name: "ถั่วฝักยาว", unit: "กำ/กก.", price: 40 },
-          { id: "chili", name: "พริก", unit: "ขีด/กก.", price: 80 }
+          { id: "mushroom", name: "เห็ด", unit: "ถุง/กก.", price: 60, stock: 999, status: "พร้อมขาย" },
+          { id: "shallot", name: "หอม", unit: "มัด/กก.", price: 40, stock: 999, status: "พร้อมขาย" },
+          { id: "galangal", name: "ข่า", unit: "กก.", price: 35, stock: 999, status: "พร้อมขาย" },
+          { id: "lemongrass", name: "ตะไคร้", unit: "มัด/กก.", price: 30, stock: 999, status: "พร้อมขาย" },
+          { id: "cabbage", name: "กะหล่ำ", unit: "กก.", price: 35, stock: 999, status: "พร้อมขาย" },
+          { id: "morning_glory", name: "ผักบุ้ง", unit: "มัด/กก.", price: 25, stock: 999, status: "พร้อมขาย" },
+          { id: "mustard_greens", name: "ผักกาด", unit: "กก.", price: 35, stock: 999, status: "พร้อมขาย" },
+          { id: "sweet_basil", name: "โหระพา", unit: "มัด", price: 15, stock: 999, status: "พร้อมขาย" },
+          { id: "holy_basil", name: "กะเพรา", unit: "มัด", price: 15, stock: 999, status: "พร้อมขาย" },
+          { id: "tomato", name: "มะเขือเทศ", unit: "กก.", price: 40, stock: 999, status: "พร้อมขาย" },
+          { id: "thai_eggplant", name: "มะเขือเปราะ", unit: "กก.", price: 35, stock: 999, status: "พร้อมขาย" },
+          { id: "yardlong_bean", name: "ถั่วฝักยาว", unit: "กำ/กก.", price: 40, stock: 999, status: "พร้อมขาย" },
+          { id: "chili", name: "พริก", unit: "ขีด/กก.", price: 80, stock: 999, status: "พร้อมขาย" }
         ]
       },
       {
@@ -253,9 +268,9 @@ HTML
         title: "3. อาหารสัตว์ & วัตถุดิบลดต้นทุน",
         badge: "สูตรฟาร์ม",
         items: [
-          { id: "pellet_feed", name: "อาหารอัดเม็ดลดต้นทุน", unit: "กระสอบ/กก.", price: 350 },
-          { id: "rice_bran", name: "รำ", unit: "กระสอบ/กก.", price: 250 },
-          { id: "broken_rice", name: "ปลายข้าว", unit: "กระสอบ/กก.", price: 300 }
+          { id: "pellet_feed", name: "อาหารอัดเม็ดลดต้นทุน", unit: "กระสอบ/กก.", price: 350, stock: 999, status: "พร้อมขาย" },
+          { id: "rice_bran", name: "รำ", unit: "กระสอบ/กก.", price: 250, stock: 999, status: "พร้อมขาย" },
+          { id: "broken_rice", name: "ปลายข้าว", unit: "กระสอบ/กก.", price: 300, stock: 999, status: "พร้อมขาย" }
         ]
       },
       {
@@ -263,16 +278,151 @@ HTML
         title: "4. ดิน ปุ๋ย & ของใช้ฟาร์ม",
         badge: "ดูแลสวนและครัวเรือน",
         items: [
-          { id: "charcoal_briquette", name: "ถ่านอัดแท่ง", unit: "ถุง/กล่อง", price: 45 },
-          { id: "chicken_manure", name: "ปุ๋ยขี้ไก่", unit: "กระสอบ", price: 35 },
-          { id: "potting_soil", name: "ดินปลูกผัก", unit: "ถุง", price: 25 },
-          { id: "wood_vinegar", name: "น้ำส้มควันไม้", unit: "ขวด/แกลลอน", price: 60 }
+          { id: "charcoal_briquette", name: "ถ่านอัดแท่ง", unit: "ถุง/กล่อง", price: 45, stock: 999, status: "พร้อมขาย" },
+          { id: "chicken_manure", name: "ปุ๋ยขี้ไก่", unit: "กระสอบ", price: 35, stock: 999, status: "พร้อมขาย" },
+          { id: "potting_soil", name: "ดินปลูกผัก", unit: "ถุง", price: 25, stock: 999, status: "พร้อมขาย" },
+          { id: "wood_vinegar", name: "น้ำส้มควันไม้", unit: "ขวด/แกลลอน", price: 60, stock: 999, status: "พร้อมขาย" }
         ]
       }
     ];
 
     let activeCategory = "all";
     const quantities = {};
+
+    function getItemById(itemId) {
+      for (const cat of CATEGORIES) {
+        const found = cat.items.find(i => i.id === itemId);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function isItemAvailable(item) {
+      const statusText = String(item.status || "").trim();
+      const stockNum = Number(item.stock);
+      if (statusText === "หมด" || statusText.toLowerCase() === "out_of_stock") return false;
+      if (!isNaN(stockNum) && stockNum <= 0) return false;
+      return true;
+    }
+
+    function getMaxOrderableQty(item) {
+      if (!isItemAvailable(item)) return 0;
+      const stockNum = Number(item.stock);
+      return (!isNaN(stockNum) && stockNum > 0) ? stockNum : 999;
+    }
+
+    // แปลง CSV แบบรองรับเครื่องหมายจุลภาคและฟันหนู
+    function parseCSV(csvText) {
+      const rows = [];
+      let row = [];
+      let current = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < csvText.length; i++) {
+        const ch = csvText[i];
+        const next = csvText[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            current += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            current += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            row.push(current.trim());
+            current = "";
+          } else if (ch === "\r" && next === "\n") {
+            row.push(current.trim());
+            rows.push(row);
+            row = [];
+            current = "";
+            i++;
+          } else if (ch === "\n" || ch === "\r") {
+            row.push(current.trim());
+            rows.push(row);
+            row = [];
+            current = "";
+          } else {
+            current += ch;
+          }
+        }
+      }
+      if (current.length > 0 || row.length > 0) {
+        row.push(current.trim());
+        rows.push(row);
+      }
+
+      if (rows.length < 2) return [];
+      const headers = rows[0].map(h => h.replace(/^\uFEFF/, "").trim());
+      const records = [];
+
+      for (let r = 1; r < rows.length; r++) {
+        const cols = rows[r];
+        if (cols.every(c => c === "")) continue;
+        const obj = {};
+        headers.forEach((h, idx) => {
+          obj[h] = cols[idx] !== undefined ? cols[idx] : "";
+        });
+        records.push(obj);
+      }
+      return records;
+    }
+
+    async function loadSheetData(showFeedback = false) {
+      const statusText = document.getElementById("syncStatusText");
+      const timeText = document.getElementById("syncTimeText");
+      if (showFeedback) {
+        statusText.textContent = "กำลังอัปเดตสต็อกและราคาจาก Google Sheets...";
+      }
+
+      try {
+        const urlWithBust = `${SHEET_CSV_URL}${SHEET_CSV_URL.includes("?") ? "&" : "?"}_t=${Date.now()}`;
+        const res = await fetch(urlWithBust, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const text = await res.text();
+        const records = parseCSV(text);
+
+        let updatedCount = 0;
+        records.forEach(rec => {
+          if (!rec.id) return;
+          const target = getItemById(rec.id);
+          if (target) {
+            if (rec.name) target.name = rec.name;
+            if (rec.unit) target.unit = rec.unit;
+            const parsedPrice = parseFloat(String(rec.price).replace(/,/g, ""));
+            if (!isNaN(parsedPrice)) target.price = parsedPrice;
+            const parsedStock = parseFloat(String(rec.stock).replace(/,/g, ""));
+            if (!isNaN(parsedStock)) target.stock = parsedStock;
+            if (rec.status) target.status = rec.status;
+
+            // ปรับจำนวนที่ลูกค้ากดไว้ไม่ให้เกินสต็อกใหม่
+            const maxQty = getMaxOrderableQty(target);
+            if ((quantities[target.id] || 0) > maxQty) {
+              quantities[target.id] = maxQty;
+            }
+            updatedCount++;
+          }
+        });
+
+        const nowStr = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        statusText.textContent = `เชื่อมต่อชีต "products" แล้ว (อัปเดต ${updatedCount} รายการ)`;
+        timeText.textContent = `อัปเดตล่าสุด ${nowStr} น.`;
+
+        renderProducts();
+        calculateAll();
+      } catch (err) {
+        statusText.textContent = "ใช้ข้อมูลราคาและสต็อกสำรองชั่วคราว (ตรวจสอบการเผยแพร่ชีตหรืออินเทอร์เน็ตอีกครั้ง)";
+        timeText.textContent = "";
+        renderProducts();
+        calculateAll();
+      }
+    }
 
     function initApp() {
       document.getElementById("shippingRuleText").textContent =
@@ -303,6 +453,26 @@ HTML
       renderCategoryTabs();
       renderProducts();
       calculateAll();
+      loadSheetData(false);
+      setupStickyVisibility();
+    }
+
+    function setupStickyVisibility() {
+      const summaryCard = document.getElementById("summaryCard");
+      const stickyBar = document.getElementById("stickyBar");
+      if (!summaryCard || !stickyBar || !("IntersectionObserver" in window)) return;
+
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            stickyBar.classList.add("translate-y-full", "pointer-events-none");
+          } else {
+            stickyBar.classList.remove("translate-y-full", "pointer-events-none");
+          }
+        });
+      }, { threshold: 0.15 });
+
+      observer.observe(summaryCard);
     }
 
     function renderCategoryTabs() {
@@ -313,7 +483,7 @@ HTML
         const isActive = activeCategory === tab.id;
         return `
           <button onclick="selectCategory('${tab.id}')"
-            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
               isActive
                 ? "bg-emerald-700 text-white shadow-xs"
                 : "bg-slate-100 text-slate-700 hover:bg-slate-200"
@@ -345,21 +515,34 @@ HTML
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             ${cat.items.map(item => {
-              const qty = quantities[item.id] || 0;
+              const available = isItemAvailable(item);
+              const maxQty = getMaxOrderableQty(item);
+              const qty = available ? Math.min(quantities[item.id] || 0, maxQty) : 0;
+              quantities[item.id] = qty;
               const lineTotal = qty * item.price;
+              const showStockBadge = available && Number(item.stock) > 0 && Number(item.stock) < 999;
+
               return `
-                <div class="p-3 rounded-xl border ${qty > 0 ? "border-emerald-400 bg-emerald-50/30" : "border-slate-200 bg-white"} flex items-center justify-between gap-2 transition">
+                <div class="p-3 rounded-xl border ${!available ? "border-slate-200 bg-slate-50/80 opacity-75" : qty > 0 ? "border-emerald-400 bg-emerald-50/30" : "border-slate-200 bg-white"} flex items-center justify-between gap-2 transition">
                   <div class="min-w-0">
-                    <div class="text-sm font-bold text-slate-800 truncate">${item.name}</div>
-                    <div class="text-xs text-slate-500">${item.price.toLocaleString()} บาท / ${item.unit}</div>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-sm font-bold text-slate-800 truncate">${item.name}</span>
+                      ${!available
+                        ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">หมดชั่วคราว</span>`
+                        : showStockBadge
+                          ? `<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">เหลือ ${item.stock} ${item.unit}</span>`
+                          : ""
+                      }
+                    </div>
+                    <div class="text-xs text-slate-500">${Number(item.price).toLocaleString()} บาท / ${item.unit}</div>
                     ${qty > 0 ? `<div class="text-xs font-semibold text-emerald-700 mt-0.5">รวม ${lineTotal.toLocaleString()} บาท</div>` : ""}
                   </div>
 
                   <div class="flex items-center gap-1.5 shrink-0">
-                    <button onclick="changeQty('${item.id}', -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-base flex items-center justify-center">-</button>
-                    <input type="number" min="0" value="${qty}" onchange="setQty('${item.id}', this.value)"
-                      class="w-12 h-8 text-center text-sm font-semibold rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
-                    <button onclick="changeQty('${item.id}', 1)" class="w-8 h-8 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-base flex items-center justify-center">+</button>
+                    <button onclick="changeQty('${item.id}', -1)" ${!available || qty <= 0 ? "disabled" : ""} class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-800 font-bold text-base flex items-center justify-center">-</button>
+                    <input type="number" min="0" max="${maxQty}" value="${qty}" ${!available ? "disabled" : ""} onchange="setQty('${item.id}', this.value)"
+                      class="w-12 h-8 text-center text-sm font-semibold rounded-lg border border-slate-300 bg-white disabled:bg-slate-100 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                    <button onclick="changeQty('${item.id}', 1)" ${!available || qty >= maxQty ? "disabled" : ""} class="w-8 h-8 rounded-lg bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 text-white font-bold text-base flex items-center justify-center">+</button>
                   </div>
                 </div>
               `;
@@ -370,15 +553,27 @@ HTML
     }
 
     function changeQty(itemId, delta) {
-      const next = Math.max(0, (quantities[itemId] || 0) + delta);
+      const item = getItemById(itemId);
+      if (!item || !isItemAvailable(item)) return;
+      const maxQty = getMaxOrderableQty(item);
+      const next = Math.min(maxQty, Math.max(0, (quantities[itemId] || 0) + delta));
       quantities[itemId] = next;
       renderProducts();
       calculateAll();
     }
 
     function setQty(itemId, val) {
+      const item = getItemById(itemId);
+      if (!item || !isItemAvailable(item)) {
+        quantities[itemId] = 0;
+        renderProducts();
+        calculateAll();
+        return;
+      }
+      const maxQty = getMaxOrderableQty(item);
       const parsed = parseInt(val, 10);
-      quantities[itemId] = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+      const clean = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+      quantities[itemId] = Math.min(maxQty, clean);
       renderProducts();
       calculateAll();
     }
@@ -394,7 +589,9 @@ HTML
       let sum = 0;
       CATEGORIES.forEach(cat => {
         cat.items.forEach(item => {
-          sum += (quantities[item.id] || 0) * item.price;
+          if (isItemAvailable(item)) {
+            sum += (quantities[item.id] || 0) * Number(item.price);
+          }
         });
       });
       return sum;
@@ -482,9 +679,9 @@ HTML
         const selectedInCat = [];
         cat.items.forEach(item => {
           const qty = quantities[item.id] || 0;
-          if (qty > 0) {
+          if (qty > 0 && isItemAvailable(item)) {
             hasItem = true;
-            const sub = qty * item.price;
+            const sub = qty * Number(item.price);
             selectedInCat.push(`  • ${item.name}: ${qty} ${item.unit} (${sub.toLocaleString()} บาท)`);
           }
         });
