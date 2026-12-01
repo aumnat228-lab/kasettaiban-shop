@@ -200,7 +200,7 @@ HTML
     // 0. ลิงก์ฐานข้อมูลสต็อก & ราคาจาก Google Sheets (.csv)
     // ==========================================
     const SHEET_CSV_URL =
-      "https://docs.google.com/spreadsheets/d/e/2PACX-1vR2iXzWYTOScn8XmUy3tod119TG-o4GP0qnHuHWKZJ4GJpsHqhw2BBcROQGrW-IhpLYswWhWbikf-d1/pub?gid=0&single=true&output=csv";
+      "https://docs.google.com/spreadsheets/d/e/2PACX-1vR2iXzWYTOScn8XmUy3tod119TG-o4GP0qnHuHWKZJ4GJpsHqhw2BBcROQGrW-lhpLYswWhWbikf-d1/pub?gid=0&single=true&output=csv";
 
     // ==========================================
     // 1. ตั้งค่าเงื่อนไขการจัดส่ง (แก้ไขตัวเลขได้ทันที)
@@ -381,47 +381,61 @@ HTML
         statusText.textContent = "กำลังอัปเดตสต็อกและราคาจาก Google Sheets...";
       }
 
-      try {
-        const urlWithBust = `${SHEET_CSV_URL}${SHEET_CSV_URL.includes("?") ? "&" : "?"}_t=${Date.now()}`;
-        const res = await fetch(urlWithBust, { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const text = await res.text();
-        const records = parseCSV(text);
+      const candidates = [
+        `${SHEET_CSV_URL}${SHEET_CSV_URL.includes("?") ? "&" : "?"}_t=${Date.now()}`,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(SHEET_CSV_URL)}`
+      ];
 
-        let updatedCount = 0;
-        records.forEach(rec => {
-          if (!rec.id) return;
-          const target = getItemById(rec.id);
-          if (target) {
-            if (rec.name) target.name = rec.name;
-            if (rec.unit) target.unit = rec.unit;
-            const parsedPrice = parseFloat(String(rec.price).replace(/,/g, ""));
-            if (!isNaN(parsedPrice)) target.price = parsedPrice;
-            const parsedStock = parseFloat(String(rec.stock).replace(/,/g, ""));
-            if (!isNaN(parsedStock)) target.stock = parsedStock;
-            if (rec.status) target.status = rec.status;
+      for (const url of candidates) {
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) continue;
+          const text = await res.text();
+          if (!text || !text.includes("category_id")) continue;
 
-            // ปรับจำนวนที่ลูกค้ากดไว้ไม่ให้เกินสต็อกใหม่
-            const maxQty = getMaxOrderableQty(target);
-            if ((quantities[target.id] || 0) > maxQty) {
-              quantities[target.id] = maxQty;
+          const records = parseCSV(text);
+          let updatedCount = 0;
+
+          records.forEach(rec => {
+            if (!rec.id) return;
+            const target = getItemById(rec.id);
+            if (target) {
+              if (rec.name) target.name = rec.name;
+              if (rec.unit) target.unit = rec.unit;
+              const parsedPrice = parseFloat(String(rec.price).replace(/,/g, ""));
+              if (!isNaN(parsedPrice)) target.price = parsedPrice;
+              const parsedStock = parseFloat(String(rec.stock).replace(/,/g, ""));
+              if (!isNaN(parsedStock)) target.stock = parsedStock;
+              if (rec.status) target.status = rec.status;
+
+              const maxQty = getMaxOrderableQty(target);
+              if ((quantities[target.id] || 0) > maxQty) {
+                quantities[target.id] = maxQty;
+              }
+              updatedCount++;
             }
-            updatedCount++;
-          }
-        });
+          });
 
-        const nowStr = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-        statusText.textContent = `เชื่อมต่อชีต "products" แล้ว (อัปเดต ${updatedCount} รายการ)`;
-        timeText.textContent = `อัปเดตล่าสุด ${nowStr} น.`;
+          const nowStr = new Date().toLocaleTimeString("th-TH", {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+          });
+          statusText.textContent = `เชื่อมต่อชีต "products" แล้ว (อัปเดต ${updatedCount} รายการ)`;
+          timeText.textContent = `อัปเดตล่าสุด ${nowStr} น.`;
 
-        renderProducts();
-        calculateAll();
-      } catch (err) {
-        statusText.textContent = "ใช้ข้อมูลราคาและสต็อกสำรองชั่วคราว (ตรวจสอบการเผยแพร่ชีตหรืออินเทอร์เน็ตอีกครั้ง)";
-        timeText.textContent = "";
-        renderProducts();
-        calculateAll();
+          renderProducts();
+          calculateAll();
+          return;
+        } catch (e) {
+          // ลองลิงก์สำรองถัดไป
+        }
       }
+
+      statusText.textContent = "ใช้ข้อมูลราคาและสต็อกสำรองชั่วคราว (ตรวจสอบการเผยแพร่ชีตหรืออินเทอร์เน็ตอีกครั้ง)";
+      timeText.textContent = "";
+      renderProducts();
+      calculateAll();
     }
 
     function initApp() {
