@@ -3,431 +3,539 @@ HTML
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>เกษตรไทบ้านอิสานรักบ้านเกิด - สั่งซื้อสินค้าฟาร์ม</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เกษตรไทบ้านอิสานรักบ้านเกิด</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     body {
-      font-family: 'Prompt', sans-serif;
-      background: linear-gradient(180deg, #0b1120 0%, #0f172a 50%, #131b31 100%);
-      color: #f8fafc;
-      min-height: 100vh;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    ::-webkit-scrollbar {
-      width: 4px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0b1120;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #1e293b;
-      border-radius: 9999px;
-    }
-
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    input[type="number"] {
-      -moz-appearance: textfield;
-    }
-
-    .dark-input {
-      background-color: #090e1a;
-      border: 1px solid #243046;
-      color: #ffffff;
-      transition: all 0.2s ease;
-    }
-    .dark-input:focus {
-      outline: none;
-      border-color: #fbbf24;
-      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.15);
-    }
-
-    .option-card {
-      background-color: #131b2e;
-      border: 1px solid #243046;
-      transition: all 0.2s ease;
-      cursor: pointer;
-      user-select: none;
-    }
-    .option-card.active-amber {
-      border-color: #f59e0b;
-      background-color: rgba(245, 158, 11, 0.08);
-    }
-    .option-card.active-cyan {
-      border-color: #38bdf8;
-      background-color: rgba(56, 189, 248, 0.08);
-    }
-
-    .check-box {
-      width: 20px;
-      height: 20px;
-      border-radius: 5px;
-      background-color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s ease;
-      flex-shrink: 0;
-    }
-    .option-card.active-amber .check-box {
-      background-color: #f59e0b;
-    }
-    .option-card.active-cyan .check-box {
-      background-color: #38bdf8;
+      font-family: 'Noto Sans Thai', sans-serif;
+      background-color: #f6f8f4;
+      color: #1e293b;
     }
   </style>
 </head>
-<body class="pb-10">
+<body class="min-h-screen pb-28">
 
-  <div class="max-w-md mx-auto px-4 pt-5">
-    
-    <header class="flex items-center justify-between gap-2 mb-6">
-      <div class="min-w-0">
-        <h1 class="text-base font-bold text-white tracking-wide truncate">เกษตรไทบ้านอิสานรักบ้านเกิด</h1>
-        <p class="text-[11px] text-slate-400 truncate">ฟาร์มออร์แกนิก • kasettaiban-shop</p>
+  <!-- ส่วนหัวด้านบน -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-emerald-100 shadow-sm">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div>
+        <h1 class="text-lg sm:text-xl font-bold text-emerald-900">เกษตรไทบ้านอิสานรักบ้านเกิด</h1>
+        <p id="shopSubtitle" class="text-xs text-slate-500">ฟาร์มออร์แกนิก • บ้านหนองผือ อ.พรรณานิคม จ.สกลนคร</p>
       </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="tabShopBtn" onclick="switchTab('shop')" class="px-3 py-1.5 rounded-full text-xs font-medium border border-amber-400 bg-amber-400/10 text-amber-300 transition">
-          สั่งซื้อสินค้า
-        </button>
-        <button id="tabInfoBtn" onclick="switchTab('info')" class="px-3 py-1.5 rounded-full text-xs font-medium border border-slate-700 bg-slate-800/80 text-slate-300 hover:border-slate-500 transition">
-          ข้อมูลฟาร์ม
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="resetAll()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          ล้างข้อมูล
         </button>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <section class="text-center mb-6">
-      <h2 class="text-2xl font-bold text-amber-400 tracking-wide drop-shadow">เกษตรไทบ้านอิสานรักบ้านเกิด</h2>
-      <p class="text-sky-400 text-sm font-medium mt-1">ฟาร์มออร์แกนิก • บ้านหนองผือ อ.พรรณานิคม จ.สกลนคร</p>
+  <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+
+    <!-- แถบเลือกหมวดหมู่ -->
+    <section class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-xs">
+      <div id="categoryTabs" class="flex gap-2 overflow-x-auto pb-1"></div>
     </section>
 
-    <main id="shopSection">
-      <div class="bg-[#111827]/95 border border-slate-800 rounded-2xl p-4 shadow-2xl">
-        
-        <div class="flex items-center justify-between mb-3">
-          <span class="text-xs font-medium text-slate-300">ระบุจำนวนสินค้าที่ต้องการ</span>
-          <button onclick="resetForm()" class="text-[11px] text-slate-400 hover:text-amber-400 underline">ล้างข้อมูล</button>
-        </div>
+    <!-- รายการสินค้าตามหมวดหมู่ -->
+    <section id="productSections" class="space-y-5"></section>
 
-        <div class="grid grid-cols-2 gap-3 mb-3">
-          <div>
-            <label class="block text-xs text-slate-300 mb-1.5">ลูกกบพันธุ์ดี (ตัวละ 2฿)</label>
-            <input type="number" id="qtyFroglet" min="0" placeholder="0" oninput="calculateTotal()"
-              class="dark-input w-full rounded-xl px-3.5 py-2.5 text-base font-semibold tracking-wider" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-300 mb-1.5">กบเนื้อออร์แกนิก (กก.ละ 95฿)</label>
-            <input type="number" id="qtyMeatFrog" min="0" placeholder="0" oninput="calculateTotal()"
-              class="dark-input w-full rounded-xl px-3.5 py-2.5 text-base font-semibold tracking-wider" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3 mb-3">
-          <div>
-            <label class="block text-xs text-slate-300 mb-1.5">ปลาดุกบ่อดิน (กก.ละ 65฿)</label>
-            <input type="number" id="qtyCatfish" min="0" placeholder="0" oninput="calculateTotal()"
-              class="dark-input w-full rounded-xl px-3.5 py-2.5 text-base font-semibold tracking-wider" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-300 mb-1.5">ผักสวนครัวรวม (ชุดละ 35฿)</label>
-            <input type="number" id="qtyVeggie" min="0" placeholder="0" oninput="calculateTotal()"
-              class="dark-input w-full rounded-xl px-3.5 py-2.5 text-base font-semibold tracking-wider" />
-          </div>
-        </div>
-
-        <div class="mb-5">
-          <label class="block text-xs text-slate-300 mb-1.5">หัวอาหารกบโปรตีนสูง (กระสอบละ 480฿)</label>
-          <input type="number" id="qtyFeed" min="0" placeholder="0" oninput="calculateTotal()"
-            class="dark-input w-full rounded-xl px-3.5 py-2.5 text-base font-semibold tracking-wider" />
-        </div>
-
-        <div class="mb-5">
-          <h3 class="text-sm font-bold text-amber-400 mb-2.5">เลือกวิธีรับสินค้า</h3>
-          <div class="grid grid-cols-2 gap-2.5" id="deliveryGroup">
-            <div onclick="selectDelivery('รับเองที่ฟาร์มบ้านหนองผือ', this)" class="option-card active-amber rounded-xl p-3 flex items-center gap-2.5">
-              <div class="check-box">
-                <svg class="w-3.5 h-3.5 text-slate-900" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-              </div>
-              <span class="text-xs font-medium text-white leading-tight">รับเองที่ฟาร์ม</span>
-            </div>
-
-            <div onclick="selectDelivery('ส่งใน อ.พรรณานิคม', this)" class="option-card rounded-xl p-3 flex items-center gap-2.5">
-              <div class="check-box">
-                <svg class="w-3.5 h-3.5 text-slate-900 hidden" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-              </div>
-              <span class="text-xs font-medium text-slate-200 leading-tight">ส่งในอำเภอ</span>
-            </div>
-
-            <div onclick="selectDelivery('ส่งใน จ.สกลนคร', this)" class="option-card rounded-xl p-3 flex items-center gap-2.5">
-              <div class="check-box">
-                <svg class="w-3.5 h-3.5 text-slate-900 hidden" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-              </div>
-              <span class="text-xs font-medium text-slate-200 leading-tight">ส่งในสกลนคร</span>
-            </div>
-
-            <div onclick="selectDelivery('จัดส่งรถควบคุมอุณหภูมิ', this)" class="option-card rounded-xl p-3 flex items-center gap-2.5">
-              <div class="check-box">
-                <svg class="w-3.5 h-3.5 text-slate-900 hidden" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-              </div>
-              <span class="text-xs font-medium text-slate-200 leading-tight">ส่งต่างจังหวัด</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="mb-5">
-          <h3 class="text-sm font-bold text-sky-400 mb-2.5">ช่วงเวลาที่สะดวก</h3>
-          <div class="grid grid-cols-2 gap-2.5" id="timeGroup">
-            <div onclick="selectTime('ช่วงเช้า (09:00 - 12:00 น.)', this)" class="option-card active-cyan rounded-xl p-3 flex items-center gap-2.5">
-              <div class="check-box">
-                <svg class="w-3.5 h-3.5 text-slate-900" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-              </div>
-              <span class="text-xs font-medium text-white">ช่วงเช้า (09:00+)</span>
-            </div>
-
-            <div onclick="selectTime('ช่วงบ่าย (13:00 - 17:00 น.)', this)" class="option-card rounded-xl p-3 flex items-center gap-2.5">
-              <div class="check-box">
-                <svg class="w-3.5 h-3.5 text-slate-900 hidden" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-              </div>
-              <span class="text-xs font-medium text-slate-200">ช่วงบ่าย (13:00+)</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="mb-5">
-          <label class="block text-xs text-slate-300 mb-1.5">ชื่อผู้สั่งซื้อ / เบอร์โทรติดต่อ</label>
-          <input type="text" id="customerInfo" placeholder="เช่น พี่สมชาย 081-234-5678"
-            class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
-        </div>
-
-        <button onclick="openOrderSummary()"
-          class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold text-base shadow-lg shadow-amber-500/20 active:scale-[0.99] transition flex items-center justify-center gap-2">
-          <span>สรุปรายการสั่งซื้อ</span>
-          <span id="liveTotalBadge" class="bg-slate-950/15 px-2.5 py-0.5 rounded-lg text-sm font-extrabold">0 ฿</span>
-        </button>
-
+    <!-- วิธีรับสินค้าและค่าจัดส่ง -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs space-y-4">
+      <div>
+        <h2 class="text-base font-bold text-emerald-900">วิธีรับสินค้าและระยะทาง</h2>
+        <p id="shippingRuleText" class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mt-2"></p>
       </div>
-    </main>
 
-    <section id="infoSection" class="hidden">
-      <div class="bg-[#111827]/95 border border-slate-800 rounded-2xl p-5 shadow-2xl space-y-4">
-        
-        <div class="flex items-start justify-between border-b border-slate-800 pb-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-emerald-400 cursor-pointer transition">
+          <input type="radio" name="deliveryType" value="pickup" checked onchange="handleDeliveryChange()" class="accent-emerald-700 w-4 h-4" />
           <div>
-            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 mb-1.5">
-              ฟาร์มออร์แกนิก • สกลนคร
-            </span>
-            <h3 class="text-lg font-bold text-white">เกษตรไทบ้านอิสานรักบ้านเกิด</h3>
-            <div class="flex items-center gap-1.5 mt-1 text-xs text-amber-400">
-              <span>3.8 ★★★★☆</span>
-              <span class="text-slate-400">(4 รีวิว)</span>
-            </div>
+            <div class="text-sm font-semibold text-slate-800">รับเองที่ฟาร์ม</div>
+            <div class="text-xs text-emerald-700">ไม่มีค่าจัดส่ง</div>
           </div>
+        </label>
+
+        <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-emerald-400 cursor-pointer transition">
+          <input type="radio" name="deliveryType" value="near_free" onchange="handleDeliveryChange()" class="accent-emerald-700 w-4 h-4" />
+          <div>
+            <div class="text-sm font-semibold text-slate-800">ส่งใกล้ (≤ 10 กม. และถึงยอด)</div>
+            <div id="nearFreeLabel" class="text-xs text-slate-500">ตรวจสอบเงื่อนไขอัตโนมัติ</div>
+          </div>
+        </label>
+
+        <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-emerald-400 cursor-pointer transition">
+          <input type="radio" name="deliveryType" value="far_zone" onchange="handleDeliveryChange()" class="accent-emerald-700 w-4 h-4" />
+          <div>
+            <div class="text-sm font-semibold text-slate-800">ส่งไกลกว่า 10 กม. / ยอดไม่ถึงเกณฑ์</div>
+            <div class="text-xs text-amber-700">เริ่ม 20 บาทขึ้นไปตามระยะทาง</div>
+          </div>
+        </label>
+
+        <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-emerald-400 cursor-pointer transition">
+          <input type="radio" name="deliveryType" value="custom_fee" onchange="handleDeliveryChange()" class="accent-emerald-700 w-4 h-4" />
+          <div>
+            <div class="text-sm font-semibold text-slate-800">ระบุค่าส่งตามตกลง</div>
+            <div class="text-xs text-slate-500">กรอกค่าส่งเอง (ขั้นต่ำ 20 บาท)</div>
+          </div>
+        </label>
+      </div>
+
+      <!-- ตัวเลือกโซนระยะทาง -->
+      <div id="farZoneBox" class="hidden bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 space-y-2">
+        <label class="block text-xs font-semibold text-amber-950">เลือกระยะทาง / เรทค่าจัดส่ง</label>
+        <select id="farZoneSelect" onchange="calculateAll()" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600"></select>
+      </div>
+
+      <!-- ช่องกรอกค่าส่งเอง -->
+      <div id="customFeeBox" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+        <label class="block text-xs font-semibold text-slate-800">ระบุค่าจัดส่ง (บาท)</label>
+        <input id="customFeeInput" type="number" min="0" step="5" value="20" oninput="calculateAll()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        <p id="minFeeHint" class="text-xs text-slate-500"></p>
+      </div>
+
+      <!-- ช่วงเวลาและข้อมูลผู้สั่ง -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">ช่วงเวลาที่สะดวก</label>
+          <select id="timeSlot" onchange="calculateAll()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            <option value="ช่วงเช้า (08:00 - 11:30 น.)">ช่วงเช้า (08:00 - 11:30 น.)</option>
+            <option value="ช่วงบ่าย (13:00 - 17:00 น.)">ช่วงบ่าย (13:00 - 17:00 น.)</option>
+            <option value="ช่วงเย็น (17:00 น. เป็นต้นไป)">ช่วงเย็น (17:00 น. เป็นต้นไป)</option>
+          </select>
         </div>
 
-        <div class="bg-[#090e1a] border border-slate-800 rounded-xl p-3.5 space-y-2.5 text-xs">
-          <div class="flex items-start gap-2.5">
-            <span class="text-sky-400 text-base leading-none">📍</span>
-            <div>
-              <p class="text-slate-400 mb-0.5">ที่ตั้งฟาร์ม</p>
-              <p class="text-slate-100 leading-relaxed">บ้านหนองผือ ต.นาใน อ.พรรณานิคม จ.สกลนคร 47130</p>
-            </div>
-          </div>
-
-          <div class="flex items-start gap-2.5 pt-2 border-t border-slate-800/80">
-            <span class="text-amber-400 text-base leading-none">🕒</span>
-            <div>
-              <p class="text-slate-400 mb-0.5">เวลาทำการ</p>
-              <p class="text-slate-100">เปิดวันพุธ เวลา 09:00 น. เป็นต้นไป (แนะนำทักแชทจองล่วงหน้า)</p>
-            </div>
-          </div>
-
-          <div class="flex items-start gap-2.5 pt-2 border-t border-slate-800/80">
-            <span class="text-blue-400 text-base leading-none">🌐</span>
-            <div>
-              <p class="text-slate-400 mb-0.5">ช่องทางติดต่อ</p>
-              <p class="text-slate-100">Facebook: เกษตรไทบ้านอิสานรักบ้านเกิด</p>
-            </div>
-          </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">ชื่อผู้สั่ง / เบอร์โทร / ที่อยู่จัดส่ง</label>
+          <input id="customerInfo" type="text" placeholder="เช่น พี่สมชาย 081-xxx-xxxx บ.หนองผือ" oninput="calculateAll()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
         </div>
-
-        <div class="grid grid-cols-2 gap-3 pt-1">
-          <a href="https://maps.google.com/?q=บ้านหนองผือ+นาใน+พรรณานิคม+สกลนคร+47130" target="_blank"
-            class="py-3 px-3 rounded-xl bg-[#131b2e] border border-sky-500/40 text-sky-400 font-semibold text-xs text-center hover:bg-sky-500/10 transition">
-            🗺️ เปิดแผนที่นำทาง
-          </a>
-          <a href="https://www.facebook.com" target="_blank"
-            class="py-3 px-3 rounded-xl bg-[#131b2e] border border-amber-500/40 text-amber-400 font-semibold text-xs text-center hover:bg-amber-500/10 transition">
-            💬 ทักแชท Facebook
-          </a>
-        </div>
-
       </div>
     </section>
 
+    <!-- สรุปยอดและปุ่มส่งออเดอร์ -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-200 shadow-xs space-y-3">
+      <div class="flex items-center justify-between text-sm text-slate-600">
+        <span>ยอดรวมค่าสินค้า</span>
+        <span id="subtotalText" class="font-semibold text-slate-900">0 บาท</span>
+      </div>
+      <div class="flex items-center justify-between text-sm text-slate-600">
+        <span>ค่าจัดส่ง <span id="shippingNoteBadge" class="text-xs text-amber-700"></span></span>
+        <span id="shippingFeeText" class="font-semibold text-slate-900">0 บาท</span>
+      </div>
+      <div class="border-t border-slate-100 pt-3 flex items-center justify-between">
+        <span class="text-base font-bold text-emerald-950">ยอดสุทธิที่ต้องชำระ</span>
+        <span id="grandTotalText" class="text-xl font-bold text-emerald-700">0 บาท</span>
+      </div>
+
+      <button onclick="openOrderModal()" class="w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-sm transition">
+        สร้างใบสรุปรายการสั่งซื้อ
+      </button>
+    </section>
+
+    <!-- ข้อมูลฟาร์ม -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h3 class="text-sm font-bold text-emerald-900">ข้อมูลฟาร์มและการติดต่อ</h3>
+        <p id="farmAddressText" class="text-xs text-slate-600 mt-0.5"></p>
+      </div>
+      <div class="flex gap-2">
+        <a id="mapLink" href="#" target="_blank" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition">
+          เปิดแผนที่
+        </a>
+        <a id="fbLink" href="#" target="_blank" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 transition">
+          ทักแชท Facebook
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- แถบสรุปด้านล่าง -->
+  <div class="fixed bottom-0 inset-x-0 z-20 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg">
+    <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+      <div>
+        <div class="text-xs text-slate-500">ยอดสุทธิรวมค่าส่ง</div>
+        <div id="stickyTotal" class="text-base font-bold text-emerald-800">0 บาท</div>
+      </div>
+      <button onclick="openOrderModal()" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold transition">
+        สรุปรายการสั่งซื้อ
+      </button>
+    </div>
   </div>
 
-  <div id="orderModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-[#111827] border border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
-        <h3 class="text-base font-bold text-amber-400">ใบสรุปรายการสั่งซื้อ</h3>
-        <button onclick="closeOrderModal()" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+  <!-- หน้าต่างใบสรุปรายการสั่งซื้อ -->
+  <div id="orderModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-bold text-emerald-950">ใบสรุปรายการสั่งซื้อ</h3>
+        <button onclick="closeOrderModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
       </div>
 
-      <div id="orderReceiptBox" class="bg-[#090e1a] border border-slate-800 rounded-xl p-3.5 text-xs text-slate-200 whitespace-pre-line leading-relaxed mb-4 max-h-64 overflow-y-auto font-mono">
-      </div>
+      <pre id="orderReceiptBox" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-800 whitespace-pre-wrap leading-relaxed max-h-72 overflow-y-auto"></pre>
 
       <div class="space-y-2">
-        <button onclick="copyOrderText()" id="copyBtn"
-          class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition">
-          📋 คัดลอกรายการสั่งซื้อ
+        <button id="copyBtn" onclick="copyOrderText()" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition">
+          คัดลอกข้อความไปวางในแชท
         </button>
-        <a href="https://www.facebook.com" target="_blank"
-          class="block w-full py-2.5 rounded-xl bg-sky-500/15 border border-sky-500/40 text-sky-400 font-semibold text-xs text-center hover:bg-sky-500/25 transition">
-          เปิดเพจ Facebook เพื่อวางส่งแชท
-        </a>
+        <button onclick="closeOrderModal()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs transition">
+          ปิดหน้าต่าง
+        </button>
       </div>
     </div>
   </div>
 
   <script>
-    let selectedDelivery = 'รับเองที่ฟาร์มบ้านหนองผือ';
-    let selectedTime = 'ช่วงเช้า (09:00 - 12:00 น.)';
-
-    const PRICES = {
-      froglet: { name: 'ลูกกบพันธุ์ดี', price: 2, unit: 'ตัว' },
-      meatFrog: { name: 'กบเนื้อออร์แกนิก', price: 95, unit: 'กก.' },
-      catfish: { name: 'ปลาดุกบ่อดิน', price: 65, unit: 'กก.' },
-      veggie: { name: 'ผักสวนครัวรวม', price: 35, unit: 'ชุด' },
-      feed: { name: 'หัวอาหารกบโปรตีนสูง', price: 480, unit: 'กระสอบ' }
+    // ==========================================
+    // 1. ตั้งค่าเงื่อนไขการจัดส่ง (แก้ไขตัวเลขได้ทันที)
+    // ==========================================
+    const SHIPPING_CONFIG = {
+      freeMaxKm: 10,          // ส่งฟรีเมื่อระยะทางไม่เกิน (กม.)
+      freeMinOrder: 300,      // ยอดสั่งซื้อขั้นต่ำที่จะได้ส่งฟรีในระยะใกล้ (บาท)
+      minPaidFee: 20,         // ค่าจัดส่งเริ่มต้นขั้นต่ำ (บาท)
+      farZones: [
+        { label: "เกิน 10 กม. (ระยะใกล้-กลาง) — 20 บาท", fee: 20 },
+        { label: "ระยะปานกลาง (ประมาณ 15-20 กม.) — 40 บาท", fee: 40 },
+        { label: "ระยะไกล (ประมาณ 25-30 กม.) — 60 บาท", fee: 60 },
+        { label: "ระยะไกลพิเศษ / เหมาส่งตามตกลง — 80 บาท", fee: 80 }
+      ]
     };
 
-    function switchTab(tab) {
-      const shopSec = document.getElementById('shopSection');
-      const infoSec = document.getElementById('infoSection');
-      const shopBtn = document.getElementById('tabShopBtn');
-      const infoBtn = document.getElementById('tabInfoBtn');
+    // ==========================================
+    // 2. ตั้งค่าข้อมูลร้านค้าและลิงก์
+    // ==========================================
+    const SHOP_INFO = {
+      name: "เกษตรไทบ้านอิสานรักบ้านเกิด",
+      address: "บ้านหนองผือ อ.พรรณานิคม จ.สกลนคร",
+      mapUrl: "https://maps.google.com/?q=บ้านหนองผือ+พรรณานิคม+สกลนคร",
+      fbUrl: "https://www.facebook.com"
+    };
 
-      if (tab === 'shop') {
-        shopSec.classList.remove('hidden');
-        infoSec.classList.add('hidden');
-        shopBtn.className = 'px-3 py-1.5 rounded-full text-xs font-medium border border-amber-400 bg-amber-400/10 text-amber-300 transition';
-        infoBtn.className = 'px-3 py-1.5 rounded-full text-xs font-medium border border-slate-700 bg-slate-800/80 text-slate-300 hover:border-slate-500 transition';
-      } else {
-        shopSec.classList.add('hidden');
-        infoSec.classList.remove('hidden');
-        infoBtn.className = 'px-3 py-1.5 rounded-full text-xs font-medium border border-sky-400 bg-sky-400/10 text-sky-300 transition';
-        shopBtn.className = 'px-3 py-1.5 rounded-full text-xs font-medium border border-slate-700 bg-slate-800/80 text-slate-300 hover:border-slate-500 transition';
+    // ==========================================
+    // 3. ตั้งค่าหมวดหมู่และรายการสินค้า (แก้ไขราคา/หน่วยได้ทันที)
+    // ==========================================
+    const CATEGORIES = [
+      {
+        id: "animals",
+        title: "1. สัตว์น้ำ & สัตว์บก",
+        badge: "สดจากฟาร์ม/บ่อ",
+        items: [
+          { id: "frog", name: "กบ", unit: "กก.", price: 95 },
+          { id: "catfish", name: "ปลาดุก", unit: "กก.", price: 65 },
+          { id: "tilapia", name: "ปลานิล", unit: "กก.", price: 70 },
+          { id: "snakeskin_gourami", name: "ปลาสลิด", unit: "กก.", price: 120 },
+          { id: "tiny_shrimp", name: "กุ้งฝอย", unit: "ถุง/กก.", price: 150 }
+        ]
+      },
+      {
+        id: "produce",
+        title: "2. เห็ด & ผักสวนครัว",
+        badge: "เก็บสดใหม่",
+        items: [
+          { id: "mushroom", name: "เห็ด", unit: "ถุง/กก.", price: 60 },
+          { id: "shallot", name: "หอม", unit: "มัด/กก.", price: 40 },
+          { id: "galangal", name: "ข่า", unit: "กก.", price: 35 },
+          { id: "lemongrass", name: "ตะไคร้", unit: "มัด/กก.", price: 30 },
+          { id: "cabbage", name: "กะหล่ำ", unit: "กก.", price: 35 },
+          { id: "morning_glory", name: "ผักบุ้ง", unit: "มัด/กก.", price: 25 },
+          { id: "mustard_greens", name: "ผักกาด", unit: "กก.", price: 35 },
+          { id: "sweet_basil", name: "โหระพา", unit: "มัด", price: 15 },
+          { id: "holy_basil", name: "กะเพรา", unit: "มัด", price: 15 },
+          { id: "tomato", name: "มะเขือเทศ", unit: "กก.", price: 40 },
+          { id: "thai_eggplant", name: "มะเขือเปราะ", unit: "กก.", price: 35 },
+          { id: "yardlong_bean", name: "ถั่วฝักยาว", unit: "กำ/กก.", price: 40 },
+          { id: "chili", name: "พริก", unit: "ขีด/กก.", price: 80 }
+        ]
+      },
+      {
+        id: "feed",
+        title: "3. อาหารสัตว์ & วัตถุดิบลดต้นทุน",
+        badge: "สูตรฟาร์ม",
+        items: [
+          { id: "pellet_feed", name: "อาหารอัดเม็ดลดต้นทุน", unit: "กระสอบ/กก.", price: 350 },
+          { id: "rice_bran", name: "รำ", unit: "กระสอบ/กก.", price: 250 },
+          { id: "broken_rice", name: "ปลายข้าว", unit: "กระสอบ/กก.", price: 300 }
+        ]
+      },
+      {
+        id: "supplies",
+        title: "4. ดิน ปุ๋ย & ของใช้ฟาร์ม",
+        badge: "ดูแลสวนและครัวเรือน",
+        items: [
+          { id: "charcoal_briquette", name: "ถ่านอัดแท่ง", unit: "ถุง/กล่อง", price: 45 },
+          { id: "chicken_manure", name: "ปุ๋ยขี้ไก่", unit: "กระสอบ", price: 35 },
+          { id: "potting_soil", name: "ดินปลูกผัก", unit: "ถุง", price: 25 },
+          { id: "wood_vinegar", name: "น้ำส้มควันไม้", unit: "ขวด/แกลลอน", price: 60 }
+        ]
       }
-    }
+    ];
 
-    function selectDelivery(value, el) {
-      selectedDelivery = value;
-      document.querySelectorAll('#deliveryGroup .option-card').forEach(card => {
-        card.classList.remove('active-amber');
-        card.querySelector('span').classList.replace('text-white', 'text-slate-200');
-        card.querySelector('svg').classList.add('hidden');
+    let activeCategory = "all";
+    const quantities = {};
+
+    function initApp() {
+      document.getElementById("shippingRuleText").textContent =
+        `เงื่อนไขค่าส่ง: ระยะทางไม่เกิน ${SHIPPING_CONFIG.freeMaxKm} กม. และสั่งครบ ${SHIPPING_CONFIG.freeMinOrder} บาทขึ้นไป ส่งฟรี — หากไกลกว่า ${SHIPPING_CONFIG.freeMaxKm} กม. หรือยอดสั่งซื้อไม่ถึง ${SHIPPING_CONFIG.freeMinOrder} บาท คิดค่าส่งเริ่มต้น ${SHIPPING_CONFIG.minPaidFee} บาทขึ้นไปตามระยะทาง`;
+
+      document.getElementById("nearFreeLabel").textContent =
+        `ส่งฟรีเมื่อสั่งครบ ${SHIPPING_CONFIG.freeMinOrder} บาทขึ้นไป`;
+
+      document.getElementById("minFeeHint").textContent =
+        `ค่าจัดส่งเริ่มต้นขั้นต่ำ ${SHIPPING_CONFIG.minPaidFee} บาท (กรณีส่งแบบคิดค่าส่ง)`;
+
+      document.getElementById("farmAddressText").textContent =
+        `${SHOP_INFO.name} • ${SHOP_INFO.address}`;
+      document.getElementById("mapLink").href = SHOP_INFO.mapUrl;
+      document.getElementById("fbLink").href = SHOP_INFO.fbUrl;
+
+      const farSelect = document.getElementById("farZoneSelect");
+      farSelect.innerHTML = SHIPPING_CONFIG.farZones
+        .map((z, idx) => `<option value="${idx}">${z.label}</option>`)
+        .join("");
+
+      CATEGORIES.forEach(cat => {
+        cat.items.forEach(item => {
+          quantities[item.id] = 0;
+        });
       });
-      el.classList.add('active-amber');
-      el.querySelector('span').classList.replace('text-slate-200', 'text-white');
-      el.querySelector('svg').classList.remove('hidden');
+
+      renderCategoryTabs();
+      renderProducts();
+      calculateAll();
     }
 
-    function selectTime(value, el) {
-      selectedTime = value;
-      document.querySelectorAll('#timeGroup .option-card').forEach(card => {
-        card.classList.remove('active-cyan');
-        card.querySelector('span').classList.replace('text-white', 'text-slate-200');
-        card.querySelector('svg').classList.add('hidden');
+    function renderCategoryTabs() {
+      const container = document.getElementById("categoryTabs");
+      const tabs = [{ id: "all", title: "ทั้งหมด" }, ...CATEGORIES.map(c => ({ id: c.id, title: c.title }))];
+
+      container.innerHTML = tabs.map(tab => {
+        const isActive = activeCategory === tab.id;
+        return `
+          <button onclick="selectCategory('${tab.id}')"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+              isActive
+                ? "bg-emerald-700 text-white shadow-xs"
+                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+            }">
+            ${tab.title}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectCategory(catId) {
+      activeCategory = catId;
+      renderCategoryTabs();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const container = document.getElementById("productSections");
+      const visibleCategories = activeCategory === "all"
+        ? CATEGORIES
+        : CATEGORIES.filter(c => c.id === activeCategory);
+
+      container.innerHTML = visibleCategories.map(cat => `
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h2 class="text-base font-bold text-emerald-950">${cat.title}</h2>
+            <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">${cat.badge}</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${cat.items.map(item => {
+              const qty = quantities[item.id] || 0;
+              const lineTotal = qty * item.price;
+              return `
+                <div class="p-3 rounded-xl border ${qty > 0 ? "border-emerald-400 bg-emerald-50/30" : "border-slate-200 bg-white"} flex items-center justify-between gap-2 transition">
+                  <div class="min-w-0">
+                    <div class="text-sm font-bold text-slate-800 truncate">${item.name}</div>
+                    <div class="text-xs text-slate-500">${item.price.toLocaleString()} บาท / ${item.unit}</div>
+                    ${qty > 0 ? `<div class="text-xs font-semibold text-emerald-700 mt-0.5">รวม ${lineTotal.toLocaleString()} บาท</div>` : ""}
+                  </div>
+
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="changeQty('${item.id}', -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-base flex items-center justify-center">-</button>
+                    <input type="number" min="0" value="${qty}" onchange="setQty('${item.id}', this.value)"
+                      class="w-12 h-8 text-center text-sm font-semibold rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                    <button onclick="changeQty('${item.id}', 1)" class="w-8 h-8 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-base flex items-center justify-center">+</button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function changeQty(itemId, delta) {
+      const next = Math.max(0, (quantities[itemId] || 0) + delta);
+      quantities[itemId] = next;
+      renderProducts();
+      calculateAll();
+    }
+
+    function setQty(itemId, val) {
+      const parsed = parseInt(val, 10);
+      quantities[itemId] = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+      renderProducts();
+      calculateAll();
+    }
+
+    function handleDeliveryChange() {
+      const type = document.querySelector('input[name="deliveryType"]:checked').value;
+      document.getElementById("farZoneBox").classList.toggle("hidden", type !== "far_zone");
+      document.getElementById("customFeeBox").classList.toggle("hidden", type !== "custom_fee");
+      calculateAll();
+    }
+
+    function getSubtotal() {
+      let sum = 0;
+      CATEGORIES.forEach(cat => {
+        cat.items.forEach(item => {
+          sum += (quantities[item.id] || 0) * item.price;
+        });
       });
-      el.classList.add('active-cyan');
-      el.querySelector('span').classList.replace('text-slate-200', 'text-white');
-      el.querySelector('svg').classList.remove('hidden');
+      return sum;
     }
 
-    function getQuantities() {
-      return {
-        froglet: Math.max(0, parseInt(document.getElementById('qtyFroglet').value) || 0),
-        meatFrog: Math.max(0, parseInt(document.getElementById('qtyMeatFrog').value) || 0),
-        catfish: Math.max(0, parseInt(document.getElementById('qtyCatfish').value) || 0),
-        veggie: Math.max(0, parseInt(document.getElementById('qtyVeggie').value) || 0),
-        feed: Math.max(0, parseInt(document.getElementById('qtyFeed').value) || 0)
-      };
-    }
+    function getShippingInfo(subtotal) {
+      const type = document.querySelector('input[name="deliveryType"]:checked').value;
 
-    function calculateTotal() {
-      const q = getQuantities();
-      const total =
-        (q.froglet * PRICES.froglet.price) +
-        (q.meatFrog * PRICES.meatFrog.price) +
-        (q.catfish * PRICES.catfish.price) +
-        (q.veggie * PRICES.veggie.price) +
-        (q.feed * PRICES.feed.price);
-
-      document.getElementById('liveTotalBadge').textContent = total.toLocaleString() + ' ฿';
-      return total;
-    }
-
-    function resetForm() {
-      ['qtyFroglet', 'qtyMeatFrog', 'qtyCatfish', 'qtyVeggie', 'qtyFeed', 'customerInfo'].forEach(id => {
-        document.getElementById(id).value = '';
-      });
-      calculateTotal();
-    }
-
-    function openOrderSummary() {
-      const q = getQuantities();
-      const total = calculateTotal();
-
-      if (total <= 0) {
-        alert('กรุณากรอกจำนวนสินค้าอย่างน้อย 1 รายการครับ');
-        return;
+      if (subtotal === 0) {
+        return { fee: 0, label: "รับเองที่ฟาร์ม", note: "" };
       }
 
-      const customer = document.getElementById('customerInfo').value.trim() || 'ไม่ได้ระบุ';
-      let lines = [];
-      lines.push('🛒 สั่งซื้อสินค้า: เกษตรไทบ้านอิสานรักบ้านเกิด');
-      lines.push('--------------------------------');
+      if (type === "pickup") {
+        return { fee: 0, label: "รับเองที่ฟาร์ม", note: "(ฟรี)" };
+      }
 
-      for (const key in q) {
-        if (q[key] > 0) {
-          const item = PRICES[key];
-          const sub = q[key] * item.price;
-          lines.push(`• ${item.name}: ${q[key]} ${item.unit} (${sub.toLocaleString()} ฿)`);
+      if (type === "near_free") {
+        if (subtotal >= SHIPPING_CONFIG.freeMinOrder) {
+          return {
+            fee: 0,
+            label: `ส่งใกล้ (≤ ${SHIPPING_CONFIG.freeMaxKm} กม. ครบ ${SHIPPING_CONFIG.freeMinOrder} บ.)`,
+            note: "(ส่งฟรี)"
+          };
+        } else {
+          return {
+            fee: SHIPPING_CONFIG.minPaidFee,
+            label: `ส่งใกล้ (ยอดไม่ถึง ${SHIPPING_CONFIG.freeMinOrder} บ. คิดค่าส่งเริ่ม ${SHIPPING_CONFIG.minPaidFee} บ.)`,
+            note: `(ยอดไม่ถึง ${SHIPPING_CONFIG.freeMinOrder} บ.)`
+          };
         }
       }
 
-      lines.push('--------------------------------');
-      lines.push(`💰 ยอดรวมประมาณ: ${total.toLocaleString()} บาท`);
-      lines.push(`🚚 วิธีรับสินค้า: ${selectedDelivery}`);
-      lines.push(`🕒 ช่วงเวลา: ${selectedTime}`);
-      lines.push(`👤 ผู้สั่งซื้อ: ${customer}`);
+      if (type === "far_zone") {
+        const idx = parseInt(document.getElementById("farZoneSelect").value, 10) || 0;
+        const zone = SHIPPING_CONFIG.farZones[idx] || SHIPPING_CONFIG.farZones[0];
+        const fee = Math.max(SHIPPING_CONFIG.minPaidFee, zone.fee);
+        return {
+          fee,
+          label: zone.label,
+          note: `(${zone.label})`
+        };
+      }
 
-      document.getElementById('orderReceiptBox').textContent = lines.join('\n');
-      document.getElementById('orderModal').classList.remove('hidden');
+      if (type === "custom_fee") {
+        const raw = parseFloat(document.getElementById("customFeeInput").value);
+        const validRaw = isNaN(raw) || raw < 0 ? 0 : raw;
+        const fee = validRaw > 0 && validRaw < SHIPPING_CONFIG.minPaidFee ? SHIPPING_CONFIG.minPaidFee : validRaw;
+        return {
+          fee,
+          label: `ระบุค่าส่งตามตกลง (${fee} บาท)`,
+          note: "(ตามตกลง)"
+        };
+      }
+
+      return { fee: 0, label: "รับเองที่ฟาร์ม", note: "" };
+    }
+
+    function calculateAll() {
+      const subtotal = getSubtotal();
+      const shipping = getShippingInfo(subtotal);
+      const grandTotal = subtotal + shipping.fee;
+
+      document.getElementById("subtotalText").textContent = `${subtotal.toLocaleString()} บาท`;
+      document.getElementById("shippingFeeText").textContent = `${shipping.fee.toLocaleString()} บาท`;
+      document.getElementById("shippingNoteBadge").textContent = shipping.note;
+      document.getElementById("grandTotalText").textContent = `${grandTotal.toLocaleString()} บาท`;
+      document.getElementById("stickyTotal").textContent = `${grandTotal.toLocaleString()} บาท`;
+    }
+
+    function openOrderModal() {
+      const subtotal = getSubtotal();
+      const shipping = getShippingInfo(subtotal);
+      const grandTotal = subtotal + shipping.fee;
+      const timeSlot = document.getElementById("timeSlot").value;
+      const customer = document.getElementById("customerInfo").value.trim() || "-";
+
+      const lines = [
+        `ใบสั่งซื้อ: ${SHOP_INFO.name}`,
+        `ที่ตั้งฟาร์ม: ${SHOP_INFO.address}`,
+        `------------------------------------`
+      ];
+
+      let hasItem = false;
+      CATEGORIES.forEach(cat => {
+        const selectedInCat = [];
+        cat.items.forEach(item => {
+          const qty = quantities[item.id] || 0;
+          if (qty > 0) {
+            hasItem = true;
+            const sub = qty * item.price;
+            selectedInCat.push(`  • ${item.name}: ${qty} ${item.unit} (${sub.toLocaleString()} บาท)`);
+          }
+        });
+        if (selectedInCat.length > 0) {
+          lines.push(`[${cat.title}]`);
+          lines.push(...selectedInCat);
+        }
+      });
+
+      if (!hasItem) {
+        lines.push("(ยังไม่ได้เลือกรายการสินค้า)");
+      }
+
+      lines.push(`------------------------------------`);
+      lines.push(`ค่าสินค้า: ${subtotal.toLocaleString()} บาท`);
+      lines.push(`ค่าจัดส่ง: ${shipping.fee.toLocaleString()} บาท (${shipping.label})`);
+      lines.push(`ยอดสุทธิ: ${grandTotal.toLocaleString()} บาท`);
+      lines.push(`ช่วงเวลา: ${timeSlot}`);
+      lines.push(`ผู้สั่ง/ที่อยู่: ${customer}`);
+
+      document.getElementById("orderReceiptBox").textContent = lines.join("\n");
+      document.getElementById("orderModal").classList.remove("hidden");
     }
 
     function closeOrderModal() {
-      document.getElementById('orderModal').classList.add('hidden');
+      document.getElementById("orderModal").classList.add("hidden");
     }
 
     function copyOrderText() {
-      const text = document.getElementById('orderReceiptBox').textContent;
+      const text = document.getElementById("orderReceiptBox").textContent;
       navigator.clipboard.writeText(text).then(() => {
-        const btn = document.getElementById('copyBtn');
-        btn.textContent = '✅ คัดลอกเรียบร้อย! นำไปวางในแชทได้เลย';
+        const btn = document.getElementById("copyBtn");
+        const oldText = btn.textContent;
+        btn.textContent = "คัดลอกเรียบร้อย! นำไปวางในแชทได้เลย";
         setTimeout(() => {
-          btn.textContent = '📋 คัดลอกรายการสั่งซื้อ';
+          btn.textContent = oldText;
         }, 2500);
       });
     }
+
+    function resetAll() {
+      Object.keys(quantities).forEach(k => quantities[k] = 0);
+      document.getElementById("customerInfo").value = "";
+      document.getElementById("customFeeInput").value = SHIPPING_CONFIG.minPaidFee;
+      document.querySelector('input[name="deliveryType"][value="pickup"]').checked = true;
+      handleDeliveryChange();
+      renderProducts();
+      calculateAll();
+    }
+
+    initApp();
   </script>
 </body>
 </html>
