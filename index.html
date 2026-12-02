@@ -411,7 +411,7 @@
     const SHEET_CSV_URL =
       "https://docs.google.com/spreadsheets/d/e/2PACX-1vR2iXzWYTOScn8XmUy3tod119TG-o4GP0qnHuHWKZJ4GJpsHqhw2BBcROQGrW-lhpLYswWhWbikf-d1/pub?gid=0&single=true&output=csv";
 
-    // 👇 วาง Web App URL ที่ได้จากการ Deploy Google Apps Script ที่นี่
+    // 👇 วาง Web App URL ที่ได้จากการ Deploy Google Apps Script ที่นี่ (ถ้ายังไม่ใส่ จะยังไม่บันทึกเข้าชีต/ดึงยอด)
     const APPS_SCRIPT_URL = "วาง_URL_ของ_APPS_SCRIPT_ที่นี่";
 
     const SHIPPING_CONFIG = {
@@ -426,9 +426,9 @@
       ]
     };
 
-    // 👇 แก้เลขบัญชีธนาคาร / พร้อมเพย์ ของร้านให้เรียบร้อย
+    // ✅ อัปเดตข้อมูลบัญชีธนาคารเรียบร้อยแล้ว
     const PAYMENT_CONFIG = {
-      bankSummary: "พร้อมเพย์ / ธนาคาร: กรอกเลขบัญชีร้านที่นี่",
+      bankSummary: "ธนาคารไทยพาณิชย์ (SCB) เลขที่บัญชี 4063231563 ชื่อบัญชี อำนาจ นาทัน",
       slipNote: "กรุณาส่งรูปสลิปโอนเงินในแชทคู่กับใบสรุปรายการสั่งซื้อนี้ครับ"
     };
 
@@ -1269,4 +1269,4 @@
     initApp();
   </script>
 </body>
-</html>
+                </html>
