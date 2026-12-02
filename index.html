@@ -85,7 +85,6 @@
         <path d="M0 172 Q400 152 800 176 L800 310 L0 310 Z" fill="url(#fieldGrad)" />
         <path d="M0 230 Q280 210 520 245 Q670 265 800 248 L800 310 L0 310 Z" fill="#166534" opacity="0.55" />
 
-        <!-- บ้านไม้สไตล์อีสานด้านขวา -->
         <g transform="translate(555, 62)">
           <rect x="26" y="72" width="118" height="62" rx="4" fill="#b45309" stroke="#5c2d0c" stroke-width="3" />
           <line x1="42" y1="72" x2="42" y2="134" stroke="#78350f" stroke-width="2" />
@@ -100,13 +99,11 @@
           <rect x="94" y="92" width="24" height="24" rx="2" fill="#fef08a" stroke="#78350f" stroke-width="2" />
         </g>
 
-        <!-- ต้นไม้ขอบซ้าย -->
         <circle cx="48" cy="150" r="46" fill="#16a34a" />
         <circle cx="88" cy="160" r="36" fill="#22c55e" />
         <rect x="42" y="164" width="12" height="45" fill="#78350f" />
       </svg>
 
-      <!-- ป้ายไม้กลางแบนเนอร์ -->
       <div class="absolute inset-x-0 top-2.5 flex flex-col items-center px-3 pointer-events-none">
         <div class="wood-banner rounded-2xl px-5 py-2 text-center max-w-sm w-full relative">
           <div class="text-xl sm:text-2xl font-extrabold text-lime-200 drop-shadow-[0_2px_2px_rgba(0,0,0,0.75)] leading-tight">
@@ -121,7 +118,6 @@
         </div>
       </div>
 
-      <!-- ป้ายไม้ด้านขวาล่างของแบนเนอร์ -->
       <div class="absolute right-2.5 bottom-2.5 bg-amber-800/95 text-amber-100 border-2 border-amber-950 rounded-xl px-2.5 py-1.5 text-left shadow-md leading-snug">
         <div class="text-[11px] font-bold">✓ สดใหม่</div>
         <div class="text-[11px] font-bold">✓ ปลอดภัย</div>
@@ -134,7 +130,7 @@
     <section class="farm-card rounded-3xl p-3.5 sm:p-4 space-y-3">
       <div class="flex items-start justify-between gap-2.5">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border-4 border-lime-500 shadow-md flex items-center justify-center shrink-0 overflow-hidden">
+          <div onclick="handleSecretLogoTap()" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border-4 border-lime-500 shadow-md flex items-center justify-center shrink-0 overflow-hidden cursor-pointer select-none active:scale-95 transition">
             <svg viewBox="0 0 120 120" class="w-full h-full">
               <circle cx="60" cy="60" r="56" fill="#f0fdf4" stroke="#65a30d" stroke-width="4" />
               <path d="M60 72 C45 48, 22 44, 18 58 C34 62, 48 68, 60 72 Z" fill="#4d7c0f" />
@@ -171,7 +167,6 @@
         </div>
       </div>
 
-      <!-- แถบสถานะการเชื่อมต่อ Google Sheets -->
       <div id="syncStatusBar" class="rounded-2xl bg-gradient-to-r from-lime-100/95 via-emerald-100/85 to-lime-100/95 border border-emerald-300/80 px-3.5 py-2 flex items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-1.5 font-bold text-emerald-950 min-w-0">
           <span>🌿</span>
@@ -233,20 +228,40 @@
         </label>
       </div>
 
-      <!-- ตัวเลือกโซนระยะทาง -->
       <div id="farZoneBox" class="hidden bg-amber-50/80 border border-amber-200 rounded-2xl p-3.5 space-y-2">
         <label class="block text-xs font-bold text-amber-950">เลือกระยะทาง / เรทค่าจัดส่ง</label>
         <select id="farZoneSelect" onchange="calculateAll()" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600"></select>
       </div>
 
-      <!-- ช่องกรอกค่าส่งเอง -->
       <div id="customFeeBox" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
         <label class="block text-xs font-bold text-slate-800">ระบุค่าจัดส่ง (บาท)</label>
         <input id="customFeeInput" type="number" min="0" step="5" value="20" oninput="calculateAll()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
         <p id="minFeeHint" class="text-xs text-slate-500"></p>
       </div>
 
-      <!-- ช่วงเวลาและข้อมูลผู้สั่ง -->
+      <!-- วิธีชำระเงิน -->
+      <div class="border-t border-emerald-100 pt-3.5 space-y-2.5">
+        <label class="block text-xs font-extrabold text-emerald-950">💳 วิธีชำระเงิน</label>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <label class="flex items-center gap-2 p-2.5 rounded-2xl border border-emerald-200 bg-white hover:border-emerald-500 cursor-pointer transition">
+            <input type="radio" name="paymentType" value="transfer_slip" checked onchange="handlePaymentChange()" class="accent-emerald-700 w-4 h-4" />
+            <span class="text-xs font-bold text-slate-800">โอนเงิน (แนบสลิป)</span>
+          </label>
+
+          <label class="flex items-center gap-2 p-2.5 rounded-2xl border border-emerald-200 bg-white hover:border-emerald-500 cursor-pointer transition">
+            <input type="radio" name="paymentType" value="cash_on_delivery" onchange="handlePaymentChange()" class="accent-emerald-700 w-4 h-4" />
+            <span class="text-xs font-bold text-slate-800">จ่ายสดตอนรับของ</span>
+          </label>
+
+          <label class="flex items-center gap-2 p-2.5 rounded-2xl border border-emerald-200 bg-white hover:border-emerald-500 cursor-pointer transition">
+            <input type="radio" name="paymentType" value="cash_at_farm" onchange="handlePaymentChange()" class="accent-emerald-700 w-4 h-4" />
+            <span class="text-xs font-bold text-slate-800">จ่ายสดหน้างาน/ฟาร์ม</span>
+          </label>
+        </div>
+
+        <div id="paymentInfoBox" class="rounded-2xl bg-emerald-50/90 border border-emerald-200 px-3.5 py-2.5 text-xs text-emerald-950 leading-relaxed"></div>
+      </div>
+
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">ช่วงเวลาที่สะดวก</label>
@@ -302,7 +317,7 @@
 
   </div>
 
-  <!-- แถบสรุปด้านล่างแบบตามรูปตัวอย่าง -->
+  <!-- แถบสรุปด้านล่าง -->
   <div id="stickyBar" class="fixed bottom-0 inset-x-0 z-20 transition-transform duration-200">
     <div class="max-w-xl mx-auto px-3 sm:px-4 pb-1.5 relative">
       <div class="h-4 mx-4 rounded-t-xl bg-gradient-to-b from-amber-600 to-amber-800 border-x border-t border-amber-950/60 flex items-center justify-center">
@@ -345,8 +360,8 @@
       <pre id="orderReceiptBox" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs text-slate-800 whitespace-pre-wrap leading-relaxed max-h-72 overflow-y-auto"></pre>
 
       <div class="space-y-2">
-        <button id="copyBtn" onclick="copyOrderText()" class="w-full py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition">
-          คัดลอกข้อความไปวางในแชท
+        <button id="copyBtn" onclick="confirmAndCopyOrder()" class="w-full py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition">
+          บันทึกออเดอร์ & คัดลอกไปวางในแชท
         </button>
         <button onclick="closeOrderModal()" class="w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs transition">
           ปิดหน้าต่าง
@@ -355,16 +370,50 @@
     </div>
   </div>
 
+  <!-- หน้าต่างลับเฉพาะเจ้าของร้าน -->
+  <div id="ownerModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-emerald-200 space-y-4 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
+        <h3 class="text-base font-extrabold text-emerald-950 flex items-center gap-1.5">
+          <span>🔐</span>
+          <span>สรุปยอดรายได้ (เฉพาะเจ้าของร้าน)</span>
+        </h3>
+        <button onclick="closeOwnerModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+      </div>
+
+      <div id="ownerLoginBox" class="space-y-3">
+        <p class="text-xs text-slate-600">กรอกรหัสผ่าน (PIN) ที่ตั้งไว้ใน Google Apps Script เพื่อดึงข้อมูลยอดขาย</p>
+        <input id="ownerPinInput" type="password" inputmode="numeric" placeholder="ใส่รหัสผ่านเจ้าของร้าน..."
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        <p id="ownerErrorText" class="text-xs text-rose-600 font-bold hidden"></p>
+        <button id="ownerLoginBtn" onclick="fetchOwnerReport()" class="w-full py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition">
+          เข้าดูสรุปยอดรายได้
+        </button>
+      </div>
+
+      <div id="ownerReportBox" class="hidden space-y-3 overflow-y-auto pr-1">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-emerald-900">📊 สรุปรายได้แยกตามเดือน</span>
+          <button onclick="fetchOwnerReport()" class="text-xs font-bold text-emerald-700 underline">รีเฟรชข้อมูล</button>
+        </div>
+
+        <div id="monthlySummaryList" class="space-y-2"></div>
+
+        <div class="pt-2 border-t border-slate-100">
+          <div class="text-xs font-extrabold text-slate-700 mb-2">🧾 10 รายการสั่งซื้อล่าสุด</div>
+          <div id="recentOrdersList" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
-    // ==========================================
-    // 0. ลิงก์ฐานข้อมูลสต็อก & ราคาจาก Google Sheets (.csv)
-    // ==========================================
     const SHEET_CSV_URL =
       "https://docs.google.com/spreadsheets/d/e/2PACX-1vR2iXzWYTOScn8XmUy3tod119TG-o4GP0qnHuHWKZJ4GJpsHqhw2BBcROQGrW-lhpLYswWhWbikf-d1/pub?gid=0&single=true&output=csv";
 
-    // ==========================================
-    // 1. ตั้งค่าเงื่อนไขการจัดส่ง (แก้ไขตัวเลขได้ทันที)
-    // ==========================================
+    // 👇 วาง Web App URL ที่ได้จากการ Deploy Google Apps Script ที่นี่
+    const APPS_SCRIPT_URL = "วาง_URL_ของ_APPS_SCRIPT_ที่นี่";
+
     const SHIPPING_CONFIG = {
       freeMaxKm: 10,
       freeMinOrder: 300,
@@ -377,9 +426,12 @@
       ]
     };
 
-    // ==========================================
-    // 2. ตั้งค่าข้อมูลร้านค้าและลิงก์
-    // ==========================================
+    // 👇 แก้เลขบัญชีธนาคาร / พร้อมเพย์ ของร้านให้เรียบร้อย
+    const PAYMENT_CONFIG = {
+      bankSummary: "พร้อมเพย์ / ธนาคาร: กรอกเลขบัญชีร้านที่นี่",
+      slipNote: "กรุณาส่งรูปสลิปโอนเงินในแชทคู่กับใบสรุปรายการสั่งซื้อนี้ครับ"
+    };
+
     const SHOP_INFO = {
       name: "เกษตรไทบ้าน Shop",
       address: "บ้านหนองผือ อ.พรรณานิคม จ.สกลนคร",
@@ -387,9 +439,6 @@
       fbUrl: "https://www.facebook.com"
     };
 
-    // ==========================================
-    // 3. รายการสินค้าเริ่มต้น (ใช้เป็นค่าสำรอง และจะถูกทับ/เพิ่มเติมด้วยข้อมูลจาก Google Sheets)
-    // ==========================================
     const CATEGORIES = [
       {
         id: "animals",
@@ -469,6 +518,149 @@
 
     let activeCategory = "all";
     const quantities = {};
+    let logoTapCount = 0;
+    let logoTapTimer = null;
+
+    function getPaymentInfo() {
+      const checked = document.querySelector('input[name="paymentType"]:checked');
+      const val = checked ? checked.value : "transfer_slip";
+
+      if (val === "cash_on_delivery") {
+        return {
+          code: val,
+          label: "จ่ายเงินสดปลายทาง / ตอนรับของ",
+          helper: "เตรียมเงินสดชำระตอนรับสินค้าตามจุดนัดรับหรือหน้าบ้านครับ"
+        };
+      }
+      if (val === "cash_at_farm") {
+        return {
+          code: val,
+          label: "จ่ายเงินสดหน้างาน / ที่ฟาร์ม",
+          helper: "ชำระเงินสดตอนมารับสินค้าที่ฟาร์มหรือตามรอบที่ตกลงกันครับ"
+        };
+      }
+      return {
+        code: "transfer_slip",
+        label: "โอนเงิน (แนบสลิปในแชท)",
+        helper: `${PAYMENT_CONFIG.bankSummary} • ${PAYMENT_CONFIG.slipNote}`
+      };
+    }
+
+    function handlePaymentChange() {
+      const info = getPaymentInfo();
+      document.getElementById("paymentInfoBox").textContent = info.helper;
+    }
+
+    function handleSecretLogoTap() {
+      logoTapCount += 1;
+      clearTimeout(logoTapTimer);
+      if (logoTapCount >= 5) {
+        logoTapCount = 0;
+        openOwnerModal();
+      } else {
+        logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 2000);
+      }
+    }
+
+    function openOwnerModal() {
+      document.getElementById("ownerPinInput").value = "";
+      document.getElementById("ownerErrorText").classList.add("hidden");
+      document.getElementById("ownerReportBox").classList.add("hidden");
+      document.getElementById("ownerLoginBox").classList.remove("hidden");
+      document.getElementById("ownerModal").classList.remove("hidden");
+    }
+
+    function closeOwnerModal() {
+      document.getElementById("ownerModal").classList.add("hidden");
+      document.getElementById("ownerPinInput").value = "";
+      document.getElementById("ownerErrorText").classList.add("hidden");
+      document.getElementById("ownerReportBox").classList.add("hidden");
+      document.getElementById("ownerLoginBox").classList.remove("hidden");
+    }
+
+    async function fetchOwnerReport() {
+      const pin = document.getElementById("ownerPinInput").value.trim();
+      const errEl = document.getElementById("ownerErrorText");
+      const btn = document.getElementById("ownerLoginBtn");
+
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("วาง_URL")) {
+        errEl.textContent = "กรุณาใส่ลิงก์ APPS_SCRIPT_URL ในโค้ดก่อนใช้งานครับ";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      if (!pin) {
+        errEl.textContent = "กรุณากรอกรหัสผ่าน";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      btn.textContent = "กำลังตรวจสอบข้อมูล...";
+      errEl.classList.add("hidden");
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "getReport", pin })
+        });
+        const data = await res.json();
+
+        if (!data.ok) {
+          errEl.textContent = data.error || "รหัสผ่านไม่ถูกต้อง";
+          errEl.classList.remove("hidden");
+          btn.textContent = "เข้าดูสรุปยอดรายได้";
+          return;
+        }
+
+        document.getElementById("ownerLoginBox").classList.add("hidden");
+        document.getElementById("ownerReportBox").classList.remove("hidden");
+        renderOwnerReport(data);
+      } catch (err) {
+        errEl.textContent = "เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ: " + err.message;
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.textContent = "เข้าดูสรุปยอดรายได้";
+      }
+    }
+
+    function renderOwnerReport(data) {
+      const monthBox = document.getElementById("monthlySummaryList");
+      const recentBox = document.getElementById("recentOrdersList");
+      const monthKeys = Object.keys(data.months || {}).sort().reverse();
+
+      if (monthKeys.length === 0) {
+        monthBox.innerHTML = `<div class="p-3 rounded-2xl bg-slate-50 text-xs text-slate-500 text-center">ยังไม่มียอดสั่งซื้อที่บันทึกในระบบ</div>`;
+      } else {
+        monthBox.innerHTML = monthKeys.map(m => {
+          const info = data.months[m];
+          return `
+            <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+              <div>
+                <div class="text-sm font-extrabold text-emerald-950">เดือน ${m}</div>
+                <div class="text-[11px] text-emerald-800">${info.count} ออเดอร์ (ค่าสินค้า ${info.subtotal.toLocaleString()} + ค่าส่ง ${info.shipping.toLocaleString()})</div>
+              </div>
+              <div class="text-base font-extrabold text-emerald-700">${info.total.toLocaleString()} ฿</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const recent = data.recent || [];
+      if (recent.length === 0) {
+        recentBox.innerHTML = `<div class="text-slate-400">ไม่มีรายการ</div>`;
+      } else {
+        recentBox.innerHTML = recent.map(r => `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+            <div class="flex justify-between font-bold text-slate-800">
+              <span>${r.date}</span>
+              <span class="text-emerald-700">${r.total.toLocaleString()} บาท</span>
+            </div>
+            <div class="text-slate-600">ลูกค้า: ${r.customer}</div>
+            <div class="text-slate-500 whitespace-pre-line">${r.items}</div>
+          </div>
+        `).join("");
+      }
+    }
 
     function getProductImageHtml(item, catId) {
       const id = String(item.id || "").toLowerCase();
@@ -675,9 +867,7 @@
           renderProducts();
           calculateAll();
           return;
-        } catch (e) {
-          // ลองลิงก์ถัดไป
-        }
+        } catch (e) {}
       }
 
       statusText.textContent = "ใช้ข้อมูลราคาและสต็อกสำรองชั่วคราว (ตรวจสอบการเผยแพร่ชีตหรืออินเทอร์เน็ตอีกครั้ง)";
@@ -713,6 +903,7 @@
         });
       });
 
+      handlePaymentChange();
       renderCategoryTabs();
       renderProducts();
       calculateAll();
@@ -966,6 +1157,7 @@
       const subtotal = getSubtotal();
       const shipping = getShippingInfo(subtotal);
       const grandTotal = subtotal + shipping.fee;
+      const payment = getPaymentInfo();
       const timeSlot = document.getElementById("timeSlot").value;
       const customer = document.getElementById("customerInfo").value.trim() || "-";
 
@@ -1000,6 +1192,11 @@
       lines.push(`ค่าสินค้า: ${subtotal.toLocaleString()} บาท`);
       lines.push(`ค่าจัดส่ง: ${shipping.fee.toLocaleString()} บาท (${shipping.label})`);
       lines.push(`ยอดสุทธิ: ${grandTotal.toLocaleString()} บาท`);
+      lines.push(`วิธีชำระเงิน: ${payment.label}`);
+      if (payment.code === "transfer_slip") {
+        lines.push(`บัญชีรับโอน: ${PAYMENT_CONFIG.bankSummary}`);
+        lines.push(`หมายเหตุ: ${PAYMENT_CONFIG.slipNote}`);
+      }
       lines.push(`ช่วงเวลา: ${timeSlot}`);
       lines.push(`ผู้สั่ง/ที่อยู่: ${customer}`);
 
@@ -1011,16 +1208,50 @@
       document.getElementById("orderModal").classList.add("hidden");
     }
 
-    function copyOrderText() {
+    async function confirmAndCopyOrder() {
       const text = document.getElementById("orderReceiptBox").textContent;
-      navigator.clipboard.writeText(text).then(() => {
-        const btn = document.getElementById("copyBtn");
-        const oldText = btn.textContent;
-        btn.textContent = "คัดลอกเรียบร้อย! นำไปวางในแชทได้เลย";
-        setTimeout(() => {
-          btn.textContent = oldText;
-        }, 2500);
-      });
+      const btn = document.getElementById("copyBtn");
+      const subtotal = getSubtotal();
+      const shipping = getShippingInfo(subtotal);
+      const grandTotal = subtotal + shipping.fee;
+      const payment = getPaymentInfo();
+
+      navigator.clipboard.writeText(text);
+
+      if (subtotal > 0 && APPS_SCRIPT_URL && !APPS_SCRIPT_URL.includes("วาง_URL")) {
+        btn.textContent = "กำลังบันทึกยอดเข้าชีต...";
+        const itemSummary = [];
+        CATEGORIES.forEach(cat => {
+          cat.items.forEach(item => {
+            const qty = quantities[item.id] || 0;
+            if (qty > 0 && isItemAvailable(item)) {
+              itemSummary.push(`${item.name} x${qty}`);
+            }
+          });
+        });
+
+        try {
+          await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            body: JSON.stringify({
+              action: "saveOrder",
+              customer: document.getElementById("customerInfo").value.trim() || "-",
+              timeSlot: document.getElementById("timeSlot").value,
+              paymentMethod: payment.label,
+              itemsText: itemSummary.join(", "),
+              subtotal,
+              shippingFee: shipping.fee,
+              grandTotal
+            })
+          });
+        } catch (e) {}
+      }
+
+      btn.textContent = "บันทึก & คัดลอกเรียบร้อย! นำไปวางในแชทได้เลย";
+      setTimeout(() => {
+        btn.textContent = "บันทึกออเดอร์ & คัดลอกไปวางในแชท";
+      }, 2800);
     }
 
     function resetAll() {
@@ -1028,7 +1259,9 @@
       document.getElementById("customerInfo").value = "";
       document.getElementById("customFeeInput").value = SHIPPING_CONFIG.minPaidFee;
       document.querySelector('input[name="deliveryType"][value="pickup"]').checked = true;
+      document.querySelector('input[name="paymentType"][value="transfer_slip"]').checked = true;
       handleDeliveryChange();
+      handlePaymentChange();
       renderProducts();
       calculateAll();
     }
