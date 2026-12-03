@@ -1,4 +1,3 @@
-HTML
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -412,7 +411,7 @@ HTML
     // 👇 เปลี่ยนเป็นลิงก์ CSV ของชีต "products" (เผยแพร่จากบัญชี aumnat228@gmail.com)
     const SHEET_CSV_URL = "วางลิงก์_CSV_ของชีต_products_ที่นี่";
 
-    // 👇 เปลี่ยนเป็น Web App URL ของ Google Apps Script (หากแยกทำในบัญชี aumnat228@gmail.com)
+    // 👇 Web App URL ของ Google Apps Script
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyAFDxdRpl49Wzx5Glk774lVnTRecy27HyxyscqZjWxQhfNipkr2yqgz-NE3K-Qx3tDgA/exec";
 
     const SHIPPING_CONFIG = {
@@ -428,8 +427,11 @@ HTML
     };
 
     const PAYMENT_CONFIG = {
+      bankName: "ธนาคารไทยพาณิชย์ (SCB)",
+      accountName: "อำนาจ นาทัน",
+      accountNumber: "4063231563",
       bankSummary: "ธนาคารไทยพาณิชย์ (SCB) เลขที่บัญชี 4063231563 ชื่อบัญชี อำนาจ นาทัน",
-      slipNote: "กรุณาส่งรูปสลิปโอนเงินในแชทคู่กับใบสรุปรายการสั่งซื้อนี้ครับ"
+      slipNote: "โอนแล้วแจ้งสลิปในแชทคู่กับใบสรุปรายการสั่งซื้อด้วยนะครับ"
     };
 
     const SHOP_INFO = {
@@ -522,6 +524,66 @@ HTML
     let logoTapTimer = null;
     let lastOrderText = "";
     let lastOrderPayload = null;
+
+    function getPaymentInfo() {
+      const checked = document.querySelector('input[name="paymentType"]:checked');
+      const val = checked ? checked.value : "transfer_slip";
+
+      if (val === "cash_on_delivery") {
+        return {
+          code: val,
+          label: "จ่ายสดตอนรับของ",
+          html: "เตรียมเงินสดชำระตอนรับสินค้าตามจุดนัดรับหรือหน้าบ้านครับ"
+        };
+      }
+      if (val === "cash_at_farm") {
+        return {
+          code: val,
+          label: "จ่ายสดหน้างาน/ฟาร์ม",
+          html: "ชำระเงินสดตอนมารับสินค้าที่ฟาร์มหรือตามรอบที่ตกลงกันครับ"
+        };
+      }
+      return {
+        code: "transfer_slip",
+        label: "โอนเงิน (แนบสลิป)",
+        html: `
+          <div class="space-y-1">
+            <div class="font-extrabold text-emerald-950">${PAYMENT_CONFIG.bankName}</div>
+            <div>ชื่อบัญชี: <span class="font-bold text-slate-900">${PAYMENT_CONFIG.accountName}</span></div>
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <span>เลขที่บัญชี: <strong class="text-sm text-emerald-800 tracking-wide">${PAYMENT_CONFIG.accountNumber}</strong></span>
+              <button type="button" onclick="copyAccountNumber(this)" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold transition active:scale-95">
+                คัดลอกเลขบัญชี
+              </button>
+            </div>
+            <div class="text-amber-900 font-semibold pt-0.5">${PAYMENT_CONFIG.slipNote}</div>
+          </div>
+        `
+      };
+    }
+
+    function handlePaymentChange() {
+      const info = getPaymentInfo();
+      const box = document.getElementById("paymentInfoBox");
+      if (box) {
+        box.innerHTML = info.html;
+      }
+    }
+
+    async function copyAccountNumber(btnEl) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(PAYMENT_CONFIG.accountNumber);
+        }
+      } catch (_) {}
+      if (btnEl) {
+        const prev = btnEl.textContent;
+        btnEl.textContent = "คัดลอกแล้ว ✓";
+        setTimeout(() => {
+          btnEl.textContent = prev;
+        }, 1800);
+      }
+    }
 
     function getAllItems() {
       return CATEGORIES.flatMap((cat) => cat.items.map((item) => ({ ...item, categoryId: cat.id, categoryTitle: cat.title })));
@@ -1069,4 +1131,4 @@ HTML
     loadSheetData(false);
   </script>
 </body>
-</html>
+  </html>
